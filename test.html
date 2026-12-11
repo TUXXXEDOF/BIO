@@ -1,0 +1,211 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+<title>Снег для IE6</title>
+<style type="text/css">
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: #0a1a3a;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+  }
+
+  /* Контейнер для снежинок — на весь экран, поверх контента */
+  #snowLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    /* IE6: убираем возможные артефакты */
+    overflow: hidden;
+  }
+
+  /* Одна снежинка */
+  .flake {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #ffffff;
+    font-weight: bold;
+    /* IE6 поддерживает cursor */
+    cursor: default;
+  }
+
+  /* Контент страницы (для демонстрации) */
+  #content {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    padding: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div id="content">
+  <h1>Привет из 2006 года!</h1>
+  <p>Эта страница должна корректно отображаться в Internet Explorer 6.</p>
+  <p>Снег реализован через setInterval и абсолютное позиционирование.</p>
+</div>
+
+<div id="snowLayer"></div>
+
+<script type="text/javascript">
+/* ============================================================
+   Падающий снег для IE6
+   - Использует document.all (проприетарный API IE)
+   - Использует style.pixelTop / style.pixelLeft
+   - Использует setInterval вместо requestAnimationFrame
+   ============================================================ */
+
+var FLAKE_COUNT = 40;      // количество снежинок (не ставьте много — IE6 медленный)
+var FLAKE_CHARS = ["*", ".", "o", "+"]; // символы снежинок
+var flakes = [];           // массив объектов-снежинок
+
+var screenW = 0;
+var screenH = 0;
+
+/* Получение размеров окна с учётом IE6 */
+function getWindowSize() {
+  if (document.documentElement && document.documentElement.clientWidth) {
+    screenW = document.documentElement.clientWidth;
+    screenH = document.documentElement.clientHeight;
+  } else if (document.body) {
+    screenW = document.body.clientWidth;
+    screenH = document.body.clientHeight;
+  } else {
+    screenW = 1024;
+    screenH = 768;
+  }
+  // IE6 иногда отдаёт 0 — подстрахуемся
+  if (screenW < 100) screenW = 1024;
+  if (screenH < 100) screenH = 768;
+}
+
+/* Случайное число в диапазоне */
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/* Создание снежинок */
+function createFlakes() {
+  var layer = document.getElementById("snowLayer");
+  if (!layer) return;
+
+  for (var i = 0; i < FLAKE_COUNT; i++) {
+    var el = document.createElement("div");
+    el.className = "flake";
+    el.innerHTML = FLAKE_CHARS[rand(0, FLAKE_CHARS.length - 1)];
+
+    // Размер шрифта — от 10 до 22 px
+    var size = rand(10, 22);
+    el.style.fontSize = size + "px";
+
+    // Прозрачность в IE6 через filter (проприетарно)
+    var opacityVal = rand(40, 100);
+    try {
+      el.style.filter = "alpha(opacity=" + opacityVal + ")";
+    } catch (e) { /* игнорируем */ }
+
+    layer.appendChild(el);
+
+    // Объект снежинки
+    var f = {
+      el: el,
+      x: rand(0, screenW),
+      y: rand(0, screenH),
+      speedY: rand(1, 3),          // скорость падения
+      speedX: rand(-1, 1),         // снос вбок
+      swingAmp: rand(5, 25),       // амплитуда покачивания
+      swingPhase: Math.random() * 6.28,
+      swingSpeed: (Math.random() * 0.05) + 0.02
+    };
+
+    // Начальная позиция
+    f.el.style.pixelLeft = f.x;
+    f.el.style.pixelTop = f.y;
+
+    flakes[flakes.length] = f;
+  }
+}
+
+/* Один шаг анимации */
+function step() {
+  for (var i = 0; i < flakes.length; i++) {
+    var f = flakes[i];
+
+    // Падение
+    f.y += f.speedY;
+
+    // Покачивание (синусоидальное смещение по X)
+    f.swingPhase += f.swingSpeed;
+    var swing = Math.sin(f.swingPhase) * f.swingAmp;
+    var newX = f.x + f.speedX + swing * 0.05;
+
+    // Если снежинка ушла за нижний край — возвращаем наверх
+    if (f.y > screenH + 20) {
+      f.y = -20;
+      f.x = rand(0, screenW);
+      newX = f.x;
+    }
+
+    // Если ушла за боковые края — переносим на другую сторону
+    if (newX < -20) newX = screenW + 20;
+    if (newX > screenW + 20) newX = -20;
+
+    f.x = newX;
+
+    // Применяем позицию (pixelTop/pixelLeft — IE-специфично, но работает и в современных)
+    f.el.style.pixelLeft = Math.round(f.x);
+    f.el.style.pixelTop = Math.round(f.y);
+  }
+}
+
+/* Пересчёт размеров при ресайзе окна */
+function onResize() {
+  var oldW = screenW;
+  var oldH = screenH;
+  getWindowSize();
+
+  // Перепозиционируем снежинки, если окно стало меньше
+  for (var i = 0; i < flakes.length; i++) {
+    var f = flakes[i];
+    if (f.x > screenW) f.x = rand(0, screenW);
+    if (f.y > screenH) f.y = rand(-screenH, 0);
+  }
+}
+
+/* Инициализация */
+function initSnow() {
+  getWindowSize();
+  createFlakes();
+
+  // IE6: attachEvent вместо addEventListener
+  if (window.attachEvent) {
+    window.attachEvent("onresize", onResize);
+  } else if (window.addEventListener) {
+    window.addEventListener("resize", onResize, false);
+  }
+
+  // Запуск анимации. 30 мс — примерно 33 кадра в секунду.
+  // Для IE6 лучше 40-50 мс, чтобы не грузить процессор.
+  setInterval(step, 40);
+}
+
+/* Запуск после загрузки страницы.
+   IE6: window.onload срабатывает после загрузки всех ресурсов.
+   Можно также использовать defer, но onload надёжнее. */
+if (window.attachEvent) {
+  window.attachEvent("onload", initSnow);
+} else {
+  window.onload = initSnow;
+}
+</script>
+
+</body>
+</html>

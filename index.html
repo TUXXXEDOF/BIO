@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Machado</title>
+
+  <!-- Fonts & Icons (same as original) -->
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.2/css/all.css">
+  <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+
+  <style>
+    /* ----- Neumorphic Design Tokens (exactly from original) ----- */
+    :root {
+      --primary-light: #7aa0e6;
+      --primary: #026afe;
+	  --primary-button: #ece9d8;
+      --primary-dark: #0055e5;
+      --white: #FFFFFF;
+      --greyLight-1: #E4EBF5;
+      --greyLight-2: #c8d0e7;
+      --greyLight-3: #bec8e4;
+      --greyDark: #9baacf;
+	  --button-writing: #877d41;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: inherit;
+    }
+
+    html {
+      box-sizing: border-box;
+      font-size: 62.5%; /* 1rem = 10px */
+      overflow-y: scroll;
+      background: var(--greyLight-1);
+    }
+
+    @media screen and (min-width: 900px) {
+      html {
+        font-size: 75%; /* 1rem = 12px for larger screens */
+      }
+    }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Poppins", sans-serif;
+  /* 👇 ЗАМЕНИТЕ ЭТУ ССЫЛКУ НА СВОЮ КАРТИНКУ */
+  background-image: url('https://i.pinimg.com/originals/54/74/26/547426920fee16a7e4f5271db53cbfcb.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  padding: 2rem;
+  margin: 0;
+}
+
+    /* ----- main neumorphic card container (bio layout) ----- */
+    .bio-card {
+  width: 42rem;
+  max-width: 100%;
+  /* 👇 синий градиент вместо серого */
+  background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+  border-radius: 4rem;
+  box-shadow: 0.8rem 0.8rem 1.4rem rgba(0, 0, 0, 0.25),
+              -0.2rem -0.2rem 1.8rem rgba(255, 255, 255, 0.15);
+  padding: 3.8rem 3rem 4.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s;
+}
+    }
+
+    /* ----- avatar / photo circle (neumorphic inset style) ----- */
+    .avatar {
+      width: 16rem;
+      height: 16rem;
+      border-radius: 50%;
+      background: var(--greyLight-1);
+      box-shadow: inset 0.4rem 0.4rem 0.8rem var(--greyLight-2),
+                  inset -0.4rem -0.4rem 0.8rem var(--white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 2.6rem;
+      position: relative;
+    }
+
+    /* inner circle with photo */
+    .avatar__inner {
+      width: 13.6rem;
+      height: 13.6rem;
+      border-radius: 50%;
+      background: var(--greyLight-1);
+      /* soft raised effect – photo placeholder */
+      box-shadow: 0.6rem 0.6rem 1.2rem var(--greyLight-2),
+                  -0.4rem -0.4rem 0.8rem var(--white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Placeholder image – you can replace with <img> */
+    .avatar__inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+      /* subtle inset shadow over image for depth */
+      box-shadow: inset 0.2rem 0.2rem 0.6rem rgba(0, 0, 0, 0.05),
+                  inset -0.2rem -0.2rem 0.6rem rgba(255, 255, 255, 0.7);
+    }
+
+    /* fallback if no image – shows a neumorphic user icon */
+    .avatar__fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 6rem;
+      color: var(--greyDark);
+      background: var(--greyLight-1);
+      border-radius: 50%;
+    }
+
+    /* ----- name / handle (optional, subtle) ----- */
+.bio-name {
+  font-size: 2.2rem;
+  font-weight: 600;
+  letter-spacing: 0.02rem;
+  color: var(--white); /* белый */
+  margin-bottom: 0.6rem;
+  text-align: center;
+  text-shadow: 0.2rem 0.2rem 0.4rem rgba(0, 0, 0, 0.2);
+}
+
+.bio-handle {
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85); /* почти белый */
+  margin-bottom: 3.2rem;
+  text-align: center;
+  letter-spacing: 0.04rem;
+}
+
+    /* ----- social buttons stack (vertical) ----- */
+    .social-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      width: 100%;
+      align-items: center;
+      margin-top: 0.4rem;
+    }
+
+    /* each button = neumorphic raised pill */
+.social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 28rem;
+  max-width: 100%;
+  height: 6rem;
+  padding: 0 2rem;
+  border-radius: 3rem;
+  /* 👇 синий фон */
+  background: var(--primary-button);
+  box-shadow: 0.4rem 0.4rem 0.8rem rgba(0, 0, 0, 0.25),
+              -0.3rem -0.3rem 0.6rem rgba(255, 255, 255, 0.2);
+  /* 👇 белый текст */
+  color: var(--button-writing);
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.02rem;
+}
+
+.social-btn ion-icon,
+.social-btn i {
+  font-size: 2.6rem;
+  margin-right: 1.6rem;
+  color: var(--button-writing);
+  transition: color 0.25s ease, transform 0.2s ease;
+  width: 3.2rem;
+  text-align: center;
+}
+
+.social-btn:hover {
+  background: var(--primary-light); /* светлее при наведении */
+  color: var(--white);              /* 👈 ДОБАВИТЬ: белый текст при наведении */
+  box-shadow: 0.6rem 0.6rem 1.2rem rgba(0, 0, 0, 0.3),
+              -0.4rem -0.4rem 0.8rem rgba(255, 255, 255, 0.25);
+}
+
+.social-btn:hover ion-icon,
+.social-btn:hover i {
+  color: var(--white);
+  transform: scale(1.05);
+}
+
+.social-btn:active {
+  background: var(--primary-dark); /* темнее при нажатии */
+  box-shadow: inset 0.3rem 0.3rem 0.6rem rgba(0, 0, 0, 0.3),
+              inset -0.2rem -0.2rem 0.5rem rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  transition: box-shadow 0.05s;
+}
+
+.social-btn:active ion-icon,
+.social-btn:active i {
+  color: var(--white);
+  transform: scale(0.98);
+}
+    /* optional dribbble badge – inspired by original but adapted */
+    .dribbble-badge {
+      position: fixed;
+      font-size: 2.6rem;
+      right: 2rem;
+      bottom: 1.5rem;
+      color: #EA4C89;
+      opacity: 0.7;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+
+    .dribbble-badge:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    /* adjustments for small screens */
+    @media (max-width: 480px) {
+      html {
+        font-size: 55%;
+      }
+
+      .bio-card {
+        padding: 3rem 2rem 3.6rem;
+      }
+
+      .social-btn {
+        width: 100%;
+        height: 5.4rem;
+        padding: 0 1.8rem;
+      }
+
+      .avatar {
+        width: 14rem;
+        height: 14rem;
+      }
+
+      .avatar__inner {
+        width: 11.8rem;
+        height: 11.8rem;
+      }
+    }
+
+.icon-letter {
+  font-family: "Poppins", sans-serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  font-style: italic;         /* наклонная «i» — выглядит как инфо-иконка */
+  line-height: 1;
+  margin-right: 1.6rem;
+  width: 3.2rem;
+  text-align: center;
+  color: var(--button-writing);
+  transition: color 0.25s ease, transform 0.2s ease;
+  display: inline-block;
+}
+
+/* при наведении — как у остальных иконок */
+.social-btn:hover .icon-letter {
+  color: var(--white);
+  transform: scale(1.05);
+}
+
+.social-btn:active .icon-letter {
+  color: var(--white);
+  transform: scale(0.98);
+}
+
+    /* subtle animation for the avatar – same as original's play button wave? 
+       no need, we keep it simple and clean */
+  </style>
+</head>
+<body>
+
+<audio id="bg-music" loop>
+  <source src="winxp.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-toggle" class="music-toggle" aria-label="Включить музыку">
+  <ion-icon name="volume-mute-outline"></ion-icon>
+</button>
+
+<style>
+  .music-toggle {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    width: 5.4rem;
+    height: 5.4rem;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: var(--greyLight-1);
+    color: var(--primary);
+    font-size: 2.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0.4rem 0.4rem 0.8rem var(--greyLight-2),
+                -0.3rem -0.3rem 0.6rem var(--white);
+    transition: all 0.25s ease;
+    z-index: 1000;
+  }
+  .music-toggle:hover {
+    box-shadow: 0.6rem 0.6rem 1.2rem var(--greyLight-2),
+                -0.4rem -0.4rem 0.8rem var(--white);
+  }
+  .music-toggle:active {
+    box-shadow: inset 0.3rem 0.3rem 0.6rem var(--greyLight-2),
+                inset -0.2rem -0.2rem 0.5rem var(--white);
+  }
+</style>
+
+<script>
+  (function () {
+    const audio = document.getElementById('bg-music');
+    const btn = document.getElementById('music-toggle');
+    const icon = btn.querySelector('ion-icon');
+    audio.volume = 0.3;
+    let playing = false;
+
+    btn.addEventListener('click', () => {
+      if (playing) {
+        audio.pause();
+        icon.setAttribute('name', 'volume-mute-outline');
+      } else {
+        audio.play().catch(() => {});
+        icon.setAttribute('name', 'volume-high-outline');
+      }
+      playing = !playing;
+    });
+  })();
+</script>
+  <div class="bio-card">
+
+    <!-- Avatar / photo in a circular neumorphic frame -->
+    <div class="avatar">
+      <div class="avatar__inner">
+        <!-- Replace the src below with your actual photo URL -->
+        <img src="ui/doctor.png"
+             alt="Profile photo"
+             style="width:100%; height:100%; object-fit:cover;">
+        <!-- Alternative fallback if image fails: hidden icon – we keep img -->
+      </div>
+    </div>
+
+    <!-- Optional name & handle (inspired by neumorphic typography) -->
+    <div class="bio-name">Dr. Machado</div>
+    <div class="bio-handle">@TUXXXEDOF</div>
+
+    <!-- Social buttons stack (top to bottom) -->
+    <div class="social-stack">
+
+      <!-- Telegram -->
+	  
+  <a href="http://t.me/BBIWY1984" class="social-btn" target="_blank" rel="noopener noreferrer">
+    <ion-icon name="paper-plane"></ion-icon>
+    <span>Telegram</span>
+  </a>
+
+      <!-- Discord -->
+      <a href="error.html" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-discord"></ion-icon>
+        <span>Discord</span>
+      </a>
+
+      <!-- VK profile -->
+      <a href="https://vk.ru/TUXXXEDOF" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-vk"></ion-icon>
+        <span>VK profile</span>
+      </a>
+
+      <!-- Youtube -->
+      <a href="https://youtube.com/@TUXXXEDOF" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-youtube"></ion-icon>
+        <span>YouTube</span>
+      </a>
+	  
+	  <!-- GitHub -->
+      <a href="https://www.twitch.tv/tuxxxedof" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-twitch"></ion-icon>
+        <span>Twitch</span>
+      </a>
+
+	  <!-- Tiktok -->
+      <a href="error.html" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-tiktok"></ion-icon>
+        <span>TikTok</span>
+      </a>
+
+      <!-- GitHub -->
+      <a href="https://github.com/TUXXXEDOF" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-github"></ion-icon>
+        <span>GitHub</span>
+      </a>
+
+      <!-- Steam -->
+      <a href="https://steamcommunity.com/id/TUXXXEDOF/" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <ion-icon name="logo-steam"></ion-icon>
+        <span>Steam</span>
+      </a>
+
+      <!-- Optional website link -->
+      <a href="error.html" class="social-btn" target="_blank" rel="noopener noreferrer">
+        <span class="icon-letter">i</span>
+        <span>Обо мне</span>
+      </a>
+
+    </div>
+  </div>
+
+</body>
+</html>
